@@ -6,7 +6,7 @@ Travel Vault is a travel organizer for saving trip details and photos. It includ
 
 | Contributor | Registration number | Role and contribution |
 |---|---|---|
-| Muhammad Tayyab | 04072413011 | Group leader; completed the backend development. |
+| Muhammad Tayyab | 04072413011 | Group leader;I Contributed in frontend and did the complete backend development  |
 | Umar Farooq | 04072413022 | Contributed to frontend development. |
 | Nasiba Raoufi | 04072413011 | Contributed to frontend development. |
 
