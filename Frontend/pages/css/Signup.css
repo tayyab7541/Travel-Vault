@@ -1,0 +1,59 @@
+*{
+    margin:0px;
+    padding:0px;
+}
+body{
+    display: flex;
+    justify-content: center;
+}
+
+select{
+    padding:15px;
+    margin:6px;
+}
+#parent{
+    width:400px;
+    padding:25px;
+    border-radius:12px;
+    border:3px solid black;
+    background:white;
+}
+
+input{
+    padding:10px;
+}
+
+#submit{
+    padding:11px;
+}
+#radio{
+ display: flex;
+ flex-direction: column;
+ gap:10px;
+}
+
+label{
+    font-size: 17px;
+    color:black;
+    
+}
+.c_stling{
+    display: flex;
+    flex-direction: column;
+    margin:10px;
+} 
+
+/* Styling used in js */
+.border_black{
+    border:2px solid black;
+}
+input:focus{
+    border:2px solid rgb(203, 230, 218);
+    outline:none;
+}
+.border_red{
+    border:2px solid red;
+}
+#show_message{
+    color:red;
+}

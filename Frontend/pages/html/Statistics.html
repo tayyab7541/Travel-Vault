@@ -1,0 +1,62 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Travel Stats</title>
+    <link rel="stylesheet" href="../css/Statistics.css">
+    <link rel="Stylesheet" href="../css/index_mobile.css" media = "screen and (min-width:270px) and (max-width:767px)">
+<link rel="Stylesheet" href="../css/index-tab.css" media = "screen and (min-width:768px)">
+    <script type="module" src="../js/Statistics.js"></script>
+</head>
+<body>
+<header>
+<button type="button" id="btn_humbergur">&#9776;</button>
+</header>
+    <h1 class="title">Travel Statistics</h1>
+
+    <section class="summary">
+        <article class="stat">
+            <h2>Total Trips</h2>
+            <p class="number" id="total_trips">0</p>
+
+        </article>
+
+        <article class="stat">
+            <h2>Places Visited</h2>
+            <p class="number" id="places_visited">0</p>
+
+        </article>
+
+        <article class="stat">
+            <h2>Total Photos</h2>
+            <p class="number" id="total_photos">0</p>
+
+        </article>
+    </section>
+
+    <section class="charts">
+
+        <article class="card">
+            <div class="header">
+                <h2>Trips by Year</h2>
+            </div>
+            <div class="chart" id="year_chart">
+                <p>Loading statistics...</p>
+            </div>
+        </article>
+
+        <article class="card">
+            <div class="header">
+                <h2>Most Visited Places</h2>
+            </div>
+            <div class="chart" id="places_chart">
+                <p>Loading statistics...</p>
+            </div>
+        </article>
+
+    </section>
+<footer></footer>
+</body>
+</html>

@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Signup form</title>
+
+    <script src="../js/Signup.js"></script>
+
+    <link rel="stylesheet" href="../css/Signup.css" >
+</head>
+
+<body>
+    <!-- here i am using get deliberatly for debuging during development  -->
+    <form>
+        <fieldset id="parent">
+            <legend>Personel Data</legend>
+
+            <div class="c_stling">
+
+            <label for="F_name">First Name</label>
+            <input type="text" id="F_name" name="F_name" placeholder="First name"> 
+            </div>
+
+            <div class="c_stling">
+            <label for="L_name">Last Name</label>
+            <input type="text" id="L_name" name="L_name" placeholder="Last name"> 
+            </div>
+
+            <div class="c_stling">
+            <label for="Father_name">Father's Name</label>
+            <input type="text" id="Father_name" name="Father_name" placeholder="Father's name"> 
+            </div>
+
+            <div class="c_stling">
+            <label for="phone_number">Phone Number</label>
+            <input type="tel" id="phone_number" name="phone number" placeholder="03000000000">
+            </div>
+           <div id="radio">
+            <label>Select Your Gender</label> 
+            <div>
+            <input type="radio" name="gender" id="male" value="Male" checked><label for="male">Male</label>
+            </div>
+
+            <div>
+           <input type="radio" name="gender" id="female" value="Female"><label for="female">Female</label></div>
+ 
+           <div>
+            <input type="radio" name="gender" id="none" value="None"><label for="none">None</label>
+            </div>
+        </div>
+ 
+            <div>
+            <label class="c_stling">Highest Qualifications</label>
+            <select id="qualification" name="qualification">
+                <option value="10">Matrix</option>
+                <option value="12">Intermediate</option>
+                <option value="14">BA</option>
+                <option value="16">Bachelor</option>
+                <option value="18">Master</option>
+            </select>
+        </div>
+
+            <div class="c_stling">
+            <label for="email">Email</label>
+            <input type="email" id="email" name="E-mail" placeholder="abc@gmail.com">
+        </div>
+        <div class="c_stling">
+            <label for="password">Password</label>
+            <input id="password" type="password" name="password" required placeholder="Atleast Six character long">
+        </div>
+        <div><p id="show_message"></p></div>
+        <div><button type="submit" id="submit">SignUp</button></div>
+        </div>
+        </fieldset>
+    </form>
+</body>
+</html>

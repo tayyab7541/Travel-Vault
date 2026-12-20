@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Tavel Vault</title>
+<style>
+/* ---------- Global Styling ---------- */
+
+:root {
+    --primary-color: #00B4D8;
+    --page-background: rgb(243, 241, 241);
+    --text-color: #202020;
+    --card-border: #202020;
+    font-family: Arial, sans-serif;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    background: #f3f7f8;
+    color: #202b33;
+}
+
+header {
+    width: 100%;
+}
+
+/* ---------- Main Chat Layout ---------- */
+
+.main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    width: min(100%, 960px);
+    margin: 0 auto;
+    padding: clamp(1rem, 3vw, 2rem);
+}
+
+.chats {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 1rem;
+    width: 100%;
+    padding: 1rem 0 1.5rem;
+}
+
+.chats.empty {
+    min-height: 55vh;
+    justify-content: center;
+    align-items: center;
+    color: #58717b;
+    text-align: center;
+}
+
+.chat {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    width: 100%;
+}
+
+.user_question,
+.Ai_response {
+    width: fit-content;
+    max-width: min(88%, 760px);
+    padding: 0.85rem 1rem;
+    border-radius: 1rem;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+    box-shadow: 0 3px 12px rgb(22 51 61 / 9%);
+}
+
+.user_question {
+    white-space: pre-wrap;
+}
+
+.user_question {
+    align-self: flex-end;
+    color: #fff;
+    background: #087f9d;
+    border-bottom-right-radius: 0.25rem;
+}
+
+.Ai_response {
+    align-self: flex-start;
+    color: #253640;
+    background: #fff;
+    border: 1px solid #dce8eb;
+    border-left: 4px solid var(--primary-color);
+    border-bottom-left-radius: 0.25rem;
+}
+
+.Ai_response::before {
+    content: "Travel assistant";
+    display: block;
+    margin-bottom: 0.35rem;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: #087f9d;
+}
+
+.Ai_response > :first-child {
+    margin-top: 0;
+}
+
+.Ai_response > :last-child {
+    margin-bottom: 0;
+}
+
+.Ai_response ul,
+.Ai_response ol {
+    padding-left: 1.4rem;
+}
+
+.Ai_response pre {
+    max-width: 100%;
+    padding: 0.75rem;
+    overflow-x: auto;
+    border-radius: 0.5rem;
+    background: #edf3f5;
+}
+
+.Ai_response code {
+    font-family: Consolas, monospace;
+    overflow-wrap: anywhere;
+}
+
+/* ---------- Question Form ---------- */
+
+form[method="post"] {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    width: 100%;
+    margin-top: auto;
+    padding: 0.6rem;
+    border: 1px solid #d5e3e7;
+    border-radius: 1rem;
+    background: #fff;
+    box-shadow: 0 6px 20px rgb(22 51 61 / 10%);
+    transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+
+form[method="post"]:focus-within {
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 3px rgb(0 180 216 / 16%), 0 6px 20px rgb(22 51 61 / 10%);
+}
+
+.question[type="text"] {
+    flex: 1;
+    min-width: 0;
+    padding: 0.8rem 0.9rem;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: #202b33;
+    font: inherit;
+}
+
+.question[type="text"]::placeholder {
+    color: #71858d;
+}
+
+.question[type="submit"] {
+    min-height: 46px;
+    padding: 0.7rem 1.25rem;
+    border: 0;
+    border-radius: 0.75rem;
+    background: #087f9d;
+    color: #fff;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 160ms ease, transform 160ms ease;
+}
+
+.question[type="submit"]:hover {
+    background: #06677e;
+}
+
+.question[type="submit"]:active {
+    transform: translateY(1px);
+}
+
+.question[type="submit"]:focus-visible {
+    outline: 3px solid rgb(0 180 216 / 45%);
+    outline-offset: 2px;
+}
+
+.chat-status {
+    margin-top: 0.75rem;
+    color: #58717b;
+}
+
+.chat-status:empty {
+    display: none;
+}
+
+.chat-status.error {
+    color: #b42318;
+}
+
+/* ---------- Header and Footer Common Styling ---------- */
+
+.foo {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    width: min(95%, 1200px);
+    min-height: 150px;
+    height: auto;
+    margin: auto auto 10px;
+    padding: 15px;
+    border: 3px solid var(--card-border);
+    border-radius: 8px;
+    background-color: var(--primary-color);
+    gap: 0.5rem;
+    overflow-wrap: anywhere;
+}
+
+.foot_container {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-evenly;
+    gap: 12px;
+}
+
+.foot_img {
+    width: 50px;
+    height: 50px;
+    border-radius: 30%;
+    object-fit: cover;
+}
+
+.copyright,
+.contact {
+    margin: 15px;
+    font-size: clamp(14px, 1.5vw, 18px);
+    line-height: 1.4;
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+
+.contact {
+    margin-bottom: 0;
+}
+
+/* ---------- Desktop Layout ---------- */
+
+@media only screen and (min-width: 768px) {
+
+    #btn_humbergur {
+        display: none;
+    }
+
+    .navbar {
+        height: 75px;
+        width: 100%;
+        display: flex;
+        background-color: var(--primary-color);
+        justify-content: space-between;
+        align-items: center;
+        position: sticky;
+        top: 0;
+    }
+
+    .icon_txt {
+        display: flex;
+        align-items: center;
+    }
+
+    a {
+        text-decoration: none;
+        color: black;
+        font-weight: bold;
+        padding: 10px;
+    }
+
+    a:hover,
+    a:active {
+        border-radius: 4px;
+        background-color: white;
+        color: black;
+    }
+
+    header img {
+        height: 45px;
+        width: 45px;
+        object-fit: cover;
+        border-radius: 50%;
+        margin: 5px;
+    }
+}
+
+/* ---------- Mobile Layout ---------- */
+
+@media only screen and (max-width: 767px) {
+
+    header {
+        display: flex;
+        flex-direction: column;
+    }
+
+    #btn_humbergur {
+        position: fixed;
+        top: 10px;
+        left: 10px;
+        z-index: 90;
+        margin: 0;
+        padding: 10px 12px;
+        border: 0;
+        border-radius: 6px;
+        background-color: rgb(85, 125, 235);
+        color: white;
+        cursor: pointer;
+    }
+
+    .head_bckg {
+        position: fixed;
+        inset: 0;
+        z-index: 1000;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        width: 65%;
+        min-height: 100vh;
+        padding: 65px 12px 20px;
+        background-color: aquamarine;
+    }
+
+    .button_hide {
+        display: none;
+    }
+
+    .icon_txt {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    header a {
+        display: none;
+        color: var(--text-color);
+        text-decoration: none;
+        font-weight: bold;
+        padding: 12px;
+    }
+
+    .hamburger {
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+        max-width: 220px;
+        visibility: visible;
+        border-radius: 6px;
+    }
+
+    header a:hover,
+    header a:focus-visible {
+        border-radius: 6px;
+        background-color: white;
+        color: black;
+        outline: none;
+    }
+
+    header a img {
+        width: 45px;
+        height: 45px;
+        margin-right: 10px;
+        border-radius: 50%;
+        object-fit: cover;
+    }
+
+    .foo {
+        width: calc(100% - 20px);
+        min-height: 160px;
+        margin: 20px auto 10px;
+        border-width: 2px;
+    }
+
+    .foot_img {
+        width: 45px;
+        height: 45px;
+    }
+
+    .copyright,
+    .contact {
+        margin: 10px;
+        font-size: 15px;
+    }
+}
+
+/* ---------- Small Screen Adjustments ---------- */
+
+@media (max-width: 480px) {
+
+    .user_question,
+    .Ai_response {
+        max-width: 96%;
+    }
+}
+
+@media (max-width: 380px) {
+
+    form[method="post"] {
+        gap: 0.35rem;
+        padding: 0.4rem;
+    }
+
+    .question[type="submit"] {
+        padding-inline: 0.85rem;
+    }
+}
+
+/* ---------- Chat Container ---------- */
+
+.chat_container {
+    display: flex;
+    flex-direction: column;
+}
+
+
+</style>
+<link rel="stylesheet" href="/markdown.css">
+
+</head>
+<body>
+
+<header>
+<button type="button" id="btn_humbergur">&#9776;</button>
+</header>
+
+<main class="main">
+<div class="chats">
+<%response.forEach((chat)=>{%>
+<div class="chat">
+    <p class="user_question"><%=chat.user_prompt%></p>
+    <div class="Ai_response">
+        <div class="markdown-body"><%-chat.ai_response_html%></div>
+    </div>
+</div>
+<%})%>
+</div>
+<p id="chat-status" class="chat-status" role="status" aria-live="polite"></p>
+<form id="question-form" method="post" action="/user_question">
+    <input type="text" class="question" name="question" placeholder="Where You want to Travel" autocomplete="off" required>
+    <input type="submit" class="question" value="Ask">
+</form>
+</main>
+<footer>
+</footer>
+</body>
+<script type="module">
+import { nav_bar, footer } from "/frontend-js/nav_footer.js";
+document.addEventListener("DOMContentLoaded",()=>{
+    nav_bar();
+    footer();
+    const chats = document.querySelector(".chats");
+    const form = document.querySelector("#question-form");
+    const questionInput = form.querySelector('input[name="question"]');
+    const submitButton = form.querySelector('input[type="submit"]');
+    const status = document.querySelector("#chat-status");
+
+    if (chats.children.length === 0) {
+    chats.classList.add("empty");
+    chats.innerHTML = "<h3>I am AI, ask me anything...!</h3>";
+    }
+
+    form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const question = questionInput.value.trim();
+
+        if (!question) {
+            status.classList.add("error");
+            status.textContent = "Please enter a question.";
+            questionInput.focus();
+            return;
+        }
+
+        submitButton.disabled = true;
+        submitButton.value = "Asking...";
+        status.classList.remove("error");
+        status.textContent = "Waiting for a response...";
+
+        try {
+            const response = await fetch(form.action, {
+                method: "POST",
+                credentials: "include",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ question })
+            });
+            const result = await response.json();
+
+            if (!response.ok || !result.success) {
+                throw new Error(result.message || "Could not send your question.");
+            }
+
+            if (
+                typeof result.user_prompt !== "string" ||
+                typeof result.ai_response_html !== "string"
+            ) {
+                throw new Error("The server returned an invalid response.");
+            }
+
+            if (chats.classList.contains("empty")) {
+                chats.replaceChildren();
+                chats.classList.remove("empty");
+            }
+
+            const chat = document.createElement("div");
+            chat.className = "chat";
+
+            const userMessage = document.createElement("p");
+            userMessage.className = "user_question";
+            userMessage.textContent = result.user_prompt;
+
+            const aiMessage = document.createElement("div");
+            aiMessage.className = "Ai_response";
+            const markdownBody = document.createElement("div");
+            markdownBody.className = "markdown-body";
+            markdownBody.innerHTML = result.ai_response_html;
+            aiMessage.appendChild(markdownBody);
+
+            chat.append(userMessage, aiMessage);
+            chats.appendChild(chat);
+            questionInput.value = "";
+            status.textContent = "";
+            chat.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        } catch (error) {
+            console.error("Could not submit AI question:", error);
+            status.classList.add("error");
+            status.textContent = error instanceof Error
+                ? error.message
+                : "Could not send your question. Please try again.";
+        } finally {
+            submitButton.disabled = false;
+            submitButton.value = "Ask";
+        }
+    });
+});
+</script>
+</html>

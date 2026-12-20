@@ -1,0 +1,317 @@
+
+/* Travel Vault Trips Page */
+
+* {
+    box-sizing: border-box;
+}
+
+:root {
+    --primary-color: #39b7d0;
+    --border-color: #202020;
+}
+
+html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 82px;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, Helvetica, sans-serif;
+    color: #171717;
+    background: #f4f6f7;
+    line-height: 1.4;
+}
+
+a {
+    color: #171717;
+    text-decoration: none;
+}
+
+/* Main page */
+
+.main-container {
+    width: 92%;
+    max-width: 1180px;
+    margin: 22px auto 40px;
+}
+
+.page-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    gap: 15px;
+}
+
+.page-heading h1 {
+    margin-bottom: 5px;
+}
+
+.page-heading p {
+    color: #555;
+}
+
+.add-button,
+.upload-button,
+.search-form button,
+.add-trip-form button {
+    background: var(--primary-color);
+    border: 2px solid #222;
+    border-radius: 7px;
+    padding: 9px 13px;
+    color: #111;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+/* Search and filters */
+
+.search-form {
+    display: flex;
+    gap: 10px;
+    padding: 12px;
+    background: white;
+    border: 2px solid #222;
+    border-radius: 8px;
+}
+
+.search-form input,
+.search-form select {
+    padding: 10px;
+    border: 1px solid #555;
+    border-radius: 5px;
+    font: inherit;
+    min-width: 0;
+}
+
+.search-form input {
+    flex: 1;
+}
+
+.search-form select {
+    min-width: 130px;
+}
+
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+}
+
+/* Summary */
+
+.trip-summary {
+    margin: 18px 0;
+    padding: 12px;
+    background: #dff5f8;
+    border: 1px solid #222;
+    border-radius: 7px;
+    font-weight: bold;
+}
+
+/* Destination cards */
+
+.trip-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.trip-card {
+    display: block;
+    overflow: hidden;
+    background: white;
+    border: 2px solid #222;
+    border-radius: 8px;
+}
+
+.trip-card:hover {
+    transform: translateY(-2px);
+}
+
+.trip-card img {
+    display: block;
+    width: 100%;
+    height: 150px;
+    object-fit: cover;
+    background: #dce5eb;
+}
+
+.trip-details {
+    padding: 8px;
+    text-align: center;
+}
+
+.trip-details h2 {
+    margin: 0 0 5px;
+    font-size: 1.1rem;
+}
+
+.trip-details p {
+    margin: 4px 0;
+    font-size: 0.9rem;
+}
+
+.photo-count {
+    color: #176c7c;
+    font-weight: bold;
+}
+
+.no-results {
+    text-align: center;
+    padding: 20px;
+    color: #a00000;
+    font-weight: bold;
+}
+
+.gallery-message {
+    margin: 24px 0 16px;
+    text-align: center;
+    color: #444;
+}
+
+/* Galleries */
+
+.gallery-section {
+    margin: 22px 0 30px;
+    padding: 18px;
+    background: white;
+    border: 2px solid #222;
+    border-radius: 8px;
+}
+
+.gallery-heading h2 {
+    margin: 10px 0 5px;
+}
+
+.gallery-heading p {
+    color: #555;
+}
+
+.back-link {
+    color: #155e6b;
+    font-weight: bold;
+}
+
+.trip-notes {
+    margin: 14px 0;
+    color: #444;
+}
+
+.photo-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.photo-grid img {
+    width: 100%;
+    height: 160px;
+    object-fit: cover;
+    border: 1px solid #333;
+    border-radius: 5px;
+    background: #e3e9ed;
+}
+
+/* Add trip form */
+
+.add-trip-section {
+    margin-top: 30px;
+    padding: 18px;
+    background: white;
+    border: 2px solid #222;
+    border-radius: 8px;
+}
+
+.add-trip-form {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px 14px;
+}
+
+.add-trip-form label {
+    font-weight: bold;
+}
+
+.add-trip-form input,
+.add-trip-form textarea {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #777;
+    border-radius: 5px;
+    font: inherit;
+}
+
+.add-trip-form label[for="new-trip-notes"],
+.add-trip-form textarea,
+.add-trip-form button {
+    grid-column: 1 / -1;
+}
+
+.add-trip-form button {
+    justify-self: start;
+}
+
+/* Tablet */
+
+@media (max-width: 950px) {
+    .trip-grid {
+        grid-template-columns: repeat(3, 1fr);
+    }
+
+    .photo-grid {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}
+
+/* Mobile */
+
+@media (max-width: 600px) {
+    .main-container {
+        width: 94%;
+    }
+
+    .page-heading {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .search-form {
+        flex-direction: column;
+    }
+
+    .search-form select {
+        width: 100%;
+    }
+
+    .trip-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 7px;
+    }
+
+    .trip-card img {
+        height: 110px;
+    }
+
+    .photo-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .photo-grid img {
+        height: 120px;
+    }
+
+    .add-trip-form {
+        grid-template-columns: 1fr;
+    }
+
+    .add-trip-form label,
+    .add-trip-form input,
+    .add-trip-form textarea,
+    .add-trip-form button {
+        grid-column: 1;
+    }
+}

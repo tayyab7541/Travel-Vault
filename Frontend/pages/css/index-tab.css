@@ -1,0 +1,207 @@
+:root{
+--primary-color:#00B4D8;
+font-family: Arial, sans-serif;
+}
+
+*{
+padding:0px;
+margin:0px;
+}
+header{
+  width: 100%;
+}
+
+
+@media only screen and (min-width:768px){
+
+body{display: flex;background-color: rgb(243, 241, 241);flex-direction: column;}
+
+/* start of styling for header section */
+
+  /* to hide the humbergur button */
+#btn_humbergur{display: none;} 
+
+.navbar{
+height:75px;
+width:100%;
+display:flex;
+background-color:var(--primary-color);
+justify-content:space-between;
+align-items:center;
+position:sticky;
+top:0px;
+}
+
+
+
+.icon_txt{ /*this is to place the icon and text in the same lin in header section*/
+  display: flex;
+  align-items: center;
+}
+
+a{
+text-decoration:none;
+color:black;
+font-weight:bold;
+padding:10px;
+}
+
+a:hover, a:active{
+border-radius: 4px;
+background-color:white;
+color:black;
+}
+
+header img{
+    height: 45px;
+    width: 45px;
+    object-fit: cover;
+    border-radius: 50%;
+    margin:5px;
+}
+
+/* End of styling for header Section||||||||||||||||||||||||||||||||  */
+
+
+/* Start of Styling for Main section ||||||||||||||||||||||||||||||| */
+
+#sort_filt{
+  display: flex;
+  align-items: center;
+  margin: 20px;
+  gap: 30px;
+  justify-content: center;
+}
+#Filter{
+  padding: 10px;
+  margin-right: 5px;
+} 
+#sort{
+  padding:10px;
+  margin-right: 5px;
+}
+#days_spent{
+  padding:10px;
+  margin-right: 5px;
+  background-color: black;
+  color:white;
+  
+}
+
+/* this is to hide the intial label so that when orignal label is shown there is no movement of content */
+#total_days{ 
+  color:rgb(243, 241, 241);
+  font:20px;
+  padding:10px;
+}
+.total_days{ 
+  background-color: red;
+}
+
+#images img{
+  gap: 10px;
+  margin:19px;
+  width:270px;
+  height:290px;
+  border-radius: 5%;
+}
+
+.disp{
+margin:20px;
+margin-left:20px;
+padding:5px;
+grid-gap:16px;
+display:grid;
+grid-template-areas:"c1 c2 c3 c4"
+                    "c5 c6 c7 c8";
+}
+
+#c1{ grid-area:c1;padding:4px; }
+#c2{ grid-area:c2;padding:4px; }
+#c3{ grid-area:c3; padding:4px;}
+#c4{ grid-area:c4; padding:4px;}
+#c5{ grid-area:c5; padding:4px;}
+#c6{ grid-area:c6; padding:4px;}
+#c7{ grid-area:c7; padding:4px;}
+
+
+/* to give colored border to the images using event delegation */
+.border_color{   
+  border:1.7px solid red;
+}
+
+/*  to give border round the card*/
+.border{ 
+  border: 3px solid black;
+  border-radius: 5%;
+  margin:auto;
+}
+
+/* This is to give padding inside the cards  */
+ .marg_padd{ padding:5px; overflow: hidden;}
+
+ /* This is for the styling of images inside the card  */
+.img_style{   
+width:250px;
+height:270px;
+border-radius:5px;
+border-top-left-radius: 5%;
+border-top-right-radius: 5%;
+}
+
+.justify{ /* this is to place the title of card in center to row*/
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.display{ /*for making the anchor to be block in indx*/
+    display:block;
+  }
+
+.foo{
+border-radius:8px;
+min-height:150px;
+height:auto;
+background-color:var(--primary-color);
+border:3px solid black;
+display:flex;
+flex-direction:column;
+justify-content:center;
+gap:12px;
+width:min(95%,1200px);
+padding:15px;
+margin:auto auto 10px;
+overflow-wrap:anywhere;
+}
+
+.foot_container{
+display:flex;
+flex-wrap:wrap;
+align-items:center;
+justify-content:space-evenly;
+gap:12px;
+}
+.foot_img{ 
+height:50px;
+width:50px; 
+border-radius:30%;
+}
+.contact{
+margin-bottom:30px;
+font-size:18px;
+}
+.copyright,.contact{
+margin:15px;
+font-size:18px;
+line-height:1.4;
+text-align:center;
+overflow-wrap:anywhere;
+}
+
+.fixed{
+  position: fixed;
+  top:550px;
+}
+}
+
