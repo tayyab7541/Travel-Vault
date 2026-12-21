@@ -3,16 +3,16 @@
   "version": "1.0.0",
   "private": true,
   "description": "Travel Vault web application",
-  "main": "src/server.mjs",
+  "main": "src/app.mjs",
   "type": "module",
   "engines": {
-    "node": ">=20.19.0"
+    "node": ">=22.12.0"
   },
   "scripts": {
-    "start": "node src/server.mjs",
-    "server": "node src/server.mjs",
+    "start": "node src/app.mjs",
+    "server": "node src/app.mjs",
     "test": "node --test",
-    "check": "node --check src/server.mjs && node --check src/app.mjs"
+    "check": "node --check src/app.mjs"
   },
   "dependencies": {
     "@ai-sdk/google": "^4.0.146",

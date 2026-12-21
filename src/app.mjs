@@ -1,5 +1,7 @@
 import "dotenv/config"; // must be first so env vars exist before other modules load
 import express from "express";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import cors from "cors";
 import multer from "multer";
 import mongoose from "mongoose";
@@ -36,6 +38,13 @@ for (const name of ["MONGODB_URI", "SESSION_SECRET", "IMAGEKIT_PRIVATE_KEY"]) {
     throw new Error(`Missing required environment variable: ${name}`);
   }
 }
+
+const mongoClientPromise =
+  mongoose.connection.readyState === 1
+    ? Promise.resolve(mongoose.connection.getClient())
+    : mongoose
+        .connect(process.env.MONGODB_URI)
+        .then(() => mongoose.connection.getClient());
 
 function renderMarkdown(markdown) {
   const html = marked.parse(markdown);
@@ -84,7 +93,7 @@ app.use(
     resave: false,
     saveUninitialized: false,
     store: MongoStore.create({
-      client: mongoose.connection.getClient(),
+      clientPromise: mongoClientPromise,
       collectionName: "sessions",
     }),
     cookie: {
@@ -286,16 +295,26 @@ app.post("/addTrip", authentication, upload.single("image"), async (req, res) =>
   }
 });
 
-try {
-  await mongoose.connect(process.env.MONGODB_URI);
-  const server = app.listen(process.env.PORT, () => {
-    console.log(`Travel Vault listening on port ${port}`);
-  });
-  server.on("error", (error) => {
-    console.error("Could not start the server:", error);
-    process.exitCode = 1;
-  });
-} catch (error) {
-  console.error("Could not start Travel Vault:", error);
-  process.exitCode = 1;
+const isDirectExecution =
+  process.argv[1] &&
+  path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+
+if (isDirectExecution && !process.env.VERCEL) {
+  const port = Number(process.env.PORT || 3000);
+  mongoClientPromise
+    .then(() => {
+      const server = app.listen(port, () => {
+        console.log(`Travel Vault listening on port ${port}`);
+      });
+      server.on("error", (error) => {
+        console.error("Could not start the server:", error);
+        process.exitCode = 1;
+      });
+    })
+    .catch((error) => {
+      console.error("Could not start Travel Vault:", error);
+      process.exitCode = 1;
+    });
 }
+
+export default app;

@@ -32,8 +32,7 @@ Travel Vault/
 │   ├── src/
 │   │   ├── models/
 │   │   ├── services/
-│   │   ├── app.mjs
-│   │   └── server.mjs
+│   │   └── app.mjs
 │   ├── views/
 │   ├── .env.example
 │   ├── Dockerfile
@@ -45,7 +44,7 @@ Travel Vault/
 
 ## Run locally
 
-Requirements: Node.js 20.19 or newer, MongoDB, an ImageKit private key, and a Google Gemini API key.
+Requirements: Node.js 22.12 or newer, MongoDB, an ImageKit private key, and a Google Gemini API key.
 
 1. Change to `Backend`.
 2. Install dependencies with `npm ci`.
