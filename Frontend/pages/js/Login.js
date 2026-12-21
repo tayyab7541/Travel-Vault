@@ -56,10 +56,10 @@ document.addEventListener("DOMContentLoaded",()=>{
       
       let data = await response.json();
       if(!data.success){
-        window.location.href="/pages/html/Signup.html";
+        window.location.href="../Frontend/pages/html/Signup.html";
       }
       else{
-           window.location.href = "/pages/html/index.html";
+           window.location.href = "../Frontend/pages/html/index.html";
             }
     }
     else{
