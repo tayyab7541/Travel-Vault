@@ -1,7 +1,5 @@
 import "dotenv/config"; // must be first so env vars exist before other modules load
 import express from "express";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
 import cors from "cors";
 import multer from "multer";
 import mongoose from "mongoose";
@@ -18,7 +16,7 @@ import { hashPassword, isLegacyPassword, verifyPassword } from "./services/passw
 const app = express();
 
 const isProduction = process.env.NODE_ENV === "production";
-app.use(express.static("public"));
+app.use(express.static("public", { index: "Login.html" }));
 app.set("view engine", "ejs");
 if (isProduction) {
   app.set("trust proxy", 1);
@@ -71,14 +69,10 @@ function renderMarkdown(markdown) {
 }
 
 app.use(cors({ origin: allowedOrigins.length ? allowedOrigins : false, credentials: true }));
-app.use(express.static(publicDir, { index: false }));
 app.use(
   "/frontend-js",
-  express.static(path.join(publicDir, "pages", "js"))
+  express.static("public/pages/js")
 );
-app.get("/", (req, res) => {
-  res.sendFile(path.join(publicDir, "Login.html"));
-});
 app.get("/health", (req, res) => {
   res.status(200).json({ status: "ok" });
 });
