@@ -14,7 +14,7 @@ export async function nav_bar(){
                "/pages/html/index.html"
             ];
 
-const name=await fetch(`http://${window.location.hostname}:80/username`,{
+const name=await fetch("/username",{
     method:"get",credentials:"include"
 });
  

@@ -13,13 +13,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
         try {
 
-            const res = await fetch(
-                `http://${window.location.hostname}:80/getcards`,
-                {
-                    method: "GET",
-                    credentials: "include"
-                }
-            );
+            const res = await fetch("/getcards", {
+                method: "GET",
+                credentials: "include"
+            });
 
             const data = await res.json();
 

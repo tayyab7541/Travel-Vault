@@ -10,27 +10,38 @@ import MongoStore from "connect-mongo";
 import ImageKit, { toFile } from "@imagekit/nodejs";
 import { marked } from "marked";
 import sanitizeHtml from "sanitize-html";
-import user_model from "./userSchema.mjs";
-import image_model from "./ImageSchema.mjs";
-import travel_agent from "./Ai_Agent/agent.mjs";
-import Chat from "./chatSchema.js";
+import user_model from "./models/user.mjs";
+import image_model from "./models/image.mjs";
+import Chat from "./models/chat.js";
+import travel_agent from "./services/travel-agent.mjs";
+import { hashPassword, isLegacyPassword, verifyPassword } from "./services/passwords.mjs";
 const app = express();
 
 const backendDir = path.dirname(fileURLToPath(import.meta.url));
-const frontendDir = path.join(backendDir, "../Frontend");
+const projectDir = path.join(backendDir, "..");
+const publicDir = path.join(projectDir, "public");
+const isProduction = process.env.NODE_ENV === "production";
 
+app.set("view engine", "ejs");
+app.set("views", path.join(projectDir, "views"));
+if (isProduction) {
+  app.set("trust proxy", 1);
+}
 
-app.set("view engine","ejs");
-app.set("views", path.join(backendDir, "Views"));
-app.use(express.static(path.join(backendDir, "public"), { index: false }));
-app.use(express.static(frontendDir, { index: false }));
-app.use(
-  "/frontend-js",
-  express.static(path.join(backendDir, "../Frontend/pages/js"))
-);
-// ---------- Config ----------
-const ALLOWED_ORIGINS = ["http://localhost:5500", "http://127.0.0.1:5500"];
+const allowedOrigins = (
+  process.env.CORS_ORIGINS ||
+  (isProduction ? "" : "http://localhost:5500,http://127.0.0.1:5500")
+)
+  .split(",")
+  .map((origin) => origin.trim())
+  .filter(Boolean);
 const TWO_WEEKS = 14 * 24 * 60 * 60 * 1000;
+
+for (const name of ["MONGODB_URI", "SESSION_SECRET", "IMAGEKIT_PRIVATE_KEY"]) {
+  if (!process.env[name]) {
+    throw new Error(`Missing required environment variable: ${name}`);
+  }
+}
 
 function renderMarkdown(markdown) {
   const html = marked.parse(markdown);
@@ -63,39 +74,33 @@ function renderMarkdown(markdown) {
   });
 }
 
-// ---------- Middleware (order matters) ----------
-// 1. CORS first, so preflight (OPTIONS) requests and error responses get the headers
-
-app.use(cors({ origin: ALLOWED_ORIGINS, credentials: true }));
-
-// 2. Body parsers
-
-app.use(express.json());
-
-app.use(express.urlencoded({ extended: true }));
-
-// 3. Session (express-session handles its own cookie; cookie-parser is not needed)
-
+app.use(cors({ origin: allowedOrigins.length ? allowedOrigins : false, credentials: true }));
+app.use(express.static(publicDir, { index: false }));
 app.use(
-
+  "/frontend-js",
+  express.static(path.join(publicDir, "pages", "js"))
+);
+app.get("/", (req, res) => {
+  res.sendFile(path.join(publicDir, "Login.html"));
+});
+app.get("/health", (req, res) => {
+  res.status(200).json({ status: "ok" });
+});
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
+app.use(
   session({
-
     secret: process.env.SESSION_SECRET,
-
     resave: false,
-
     saveUninitialized: false,
-
     store: MongoStore.create({
-
-      mongoUrl: process.env.MONGODB_URI,
-
+      client: mongoose.connection.getClient(),
       collectionName: "sessions",
-
     }),
     cookie: {
-    //   sameSite: "lax", // works when frontend and backend share the same hostname (localhost)
-      // secure: true,  // only enable when serving over HTTPS
+      httpOnly: true,
+      sameSite: "lax",
+      secure: isProduction,
       maxAge: TWO_WEEKS,
     },
   })
@@ -123,11 +128,6 @@ function authentication(req, res, next) {
 // ---------- Routes ----------
 
 
-app.get("/",(req,res)=>{
-  res.sendFile(path.join(frontendDir, "Login.html"));
-});
-
-
 app.get("/username",authentication,async (req, res) => {
   let user=await user_model.findOne({email:req.session.user_email});
   if(!user)
@@ -138,7 +138,7 @@ app.get("/username",authentication,async (req, res) => {
   res.json({name:user.First_name});
 });
 
-app.get("/ai-service/page", async (req, res) => {
+app.get("/ai-service/page", authentication, async (req, res) => {
   const chats = await Chat.find({ user_email: req.session.user_email })
     .sort({ createdAt: 1 })
     .lean();
@@ -151,7 +151,7 @@ app.get("/ai-service/page", async (req, res) => {
 
 
 app.post("/user_question", authentication, async (req, res) => {
-  const question =req.body.question;
+  const question = typeof req.body?.question === "string" ? req.body.question.trim() : "";
 
   if (!question) {
     return res.status(400).json({
@@ -177,6 +177,7 @@ app.post("/user_question", authentication, async (req, res) => {
       ai_response_html: aiResponseHtml,
     });
   } catch (error) {
+    console.error("AI question error:", error);
     return res.status(500).json({
       success: false,message: "Could not generate a response. Please try again.",
     });
@@ -190,11 +191,20 @@ app.post("/user_question", authentication, async (req, res) => {
 // Login
 app.post("/login", async (req, res) => {
   try {
-    const { email, password } = req.body;
-    const user = await user_model.findOne({ email, password });
+    const { email, password } = req.body || {};
+    if (typeof email !== "string" || typeof password !== "string") {
+      return res.status(400).json({ success: false, message: "Invalid credentials" });
+    }
 
-    if (!user) {
+    const user = await user_model.findOne({ email: email.trim().toLowerCase() });
+    const normalizedPassword = password.trim();
+    if (!user || !(await verifyPassword(normalizedPassword, user.password))) {
       return res.json({ success: false, message: "User Not Logedin" });
+    }
+
+    if (isLegacyPassword(user.password)) {
+      user.password = await hashPassword(normalizedPassword);
+      await user.save();
     }
 
     req.session.user_email = user.email;
@@ -202,12 +212,14 @@ app.post("/login", async (req, res) => {
     // Make sure the session is saved to MongoDB before the response (and Set-Cookie) goes out
     req.session.save((err) => {
       if (err) {
+        console.error("Session save error:", err);
         return res.status(500).json({ success: false, message: "Session error" });
       }
       const { password: _omit, ...safeUser } = user.toObject(); // don't send password back
       res.json({ success: true, message: "User Logedin", user: safeUser });
     });
   } catch (e) {
+    console.error("Login error:", e);
     res.status(500).json({ success: false, message: "Login failed" });
   }
 });
@@ -215,7 +227,15 @@ app.post("/login", async (req, res) => {
 // Signup
 app.post("/signup", async (req, res) => {
   try {
-    const b = req.body;
+    const b = req.body || {};
+    if (
+      typeof b?.email !== "string" ||
+      typeof b?.password !== "string" ||
+      b.password.trim().length < 6
+    ) {
+      return res.status(400).json({ success: false, message: "Invalid signup details" });
+    }
+
     await user_model.create({
       First_name: b.F_name,
       Last_name: b.L_name,
@@ -224,11 +244,15 @@ app.post("/signup", async (req, res) => {
       gender: b.gender,
       highest_qualifications: b.highest_qualifications,
       email: b.email,
-      password: b.password,
-    });``
+      password: await hashPassword(b.password.trim()),
+    });
     res.status(200).json({ success: true, message: "Signup Successful" });
   } catch (e) {
-    res.json({ success: false, message: "Signup Failed" });
+    if (e?.code === 11000) {
+      return res.status(409).json({ success: false, message: "Email OR Phone number already exists" });
+    }
+    console.error("Signup error:", e);
+    res.status(500).json({ success: false, message: "Signup Failed" });
   }
 });
 
@@ -236,14 +260,8 @@ app.post("/signup", async (req, res) => {
 
 app.get("/getcards",authentication,async(req,res)=>{
     //user_email is foreign key stored inside the image_model in database
-let cards=await image_model.find({user_email:req.session.user_email}).lean();//lean will make data pure js objects instead of mongoose document object
-if(!cards)
-{
-    res.status(404).json({success:false,message:"Could Find images for this user"});
-}
-else{
-    res.status(200).json({success:true,cards})
-}
+const cards = await image_model.find({ user_email: req.session.user_email }).lean();
+res.status(200).json({ success: true, cards });
 });
 
 
@@ -278,12 +296,4 @@ app.post("/addTrip", authentication, upload.single("image"), async (req, res) =>
   }
 });
 
-// ---------- Start ----------
-mongoose
-  .connect(process.env.MONGODB_URI)
-  .then(() => {
-    console.log("Connected to database");
-    app.listen(process.env.PORT, () => {
-    });
-  })
-  .catch((e) => console.error("Could not connect to DB:", e));
+export default app;

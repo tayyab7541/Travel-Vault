@@ -17,7 +17,7 @@ return  Math.round((end - start) / MS_PER_DAY) + 1; //counting total days
 let trips=[];
 async function loadTrips() {
     try {
-        const res = await fetch(`http://${window.location.hostname}:80/getcards`, {
+        const res = await fetch("/getcards", {
             method: "GET",
             credentials: "include"
         });

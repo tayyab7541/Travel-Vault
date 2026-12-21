@@ -9,8 +9,6 @@ footer("");
 // 1. Store all destinations fetched from the backend
 let trips = [];
 
-const API_BASE = `http://${window.location.hostname}:80`;
-
 // Select HTML elements
 const tripContainer = document.getElementById("trips");
 const galleryContainer = document.getElementById("galleries");
@@ -42,7 +40,7 @@ function getTripYear(trip) {
 // Helper: Fetch trips from backend and render
 async function loadTrips() {
     try {
-        const res = await fetch(`${API_BASE}/getcards`, {
+        const res = await fetch("/getcards", {
             method: "GET",
             credentials: "include"
         });
@@ -59,7 +57,7 @@ async function loadTrips() {
           document.querySelector("footer").classList.remove("fixed"); //this is to make footer fixed while loading the content 
 
         }
-        // displayGalleries();
+        displayGalleries();
         filterTrips();
     } catch (err) {
         console.error("Error fetching trips:", err);
@@ -120,7 +118,6 @@ function displayTrips(list) {
     loadImages();
 }
 
-/*
 // 3. Display photo galleries dynamically
 function displayGalleries() {
     galleryContainer.textContent = "";
@@ -163,7 +160,6 @@ function displayGalleries() {
 
     loadImages();
 }
-*/
 // 4. Search and filter using filter()
 function filterTrips() {
     const searchText = searchInput.value.toLowerCase();
@@ -316,7 +312,7 @@ document.getElementById("add-trip-form").addEventListener("submit", async (event
     formData.append("image", file);
 
     try {
-        const response = await fetch(`${API_BASE}/addTrip`, {
+        const response = await fetch("/addTrip", {
             method: "POST",
             credentials: "include",
             body: formData

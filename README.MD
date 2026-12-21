@@ -2,23 +2,13 @@
 
 Travel Vault is a travel organizer for saving trip details and photos. It includes trip search and statistics, plus an AI travel assistant.
 
-## Contributions
-
-| Contributor | Registration number | Role and contribution |
-|---|---|---|
-| Muhammad Tayyab | 04072413011 | Group leader;I Contributed in frontend and did the complete backend development  |
-| Umar Farooq | 04072413022 | Contributed to frontend development. |
-| Nasiba Raoufi | 04072413011 | Contributed to frontend development. |
-
 ## Features
 
-- Sign up and log in with session-based authentication.
-- Add trips with dates, descriptions, and an uploaded image.
-- Browse trip cards, filter by year, search, sort, and view photo galleries.
-- View trip, destination, and photo statistics.
-- Ask the AI travel assistant questions; responses are formatted as Markdown.
-- Store users, trip images, and chat history in MongoDB.
-- Store uploaded trip images with ImageKit.
+- Session-based signup and login.
+- Add trips with dates, descriptions, and uploaded images.
+- Search, filter, and sort trip cards; view trip galleries and statistics.
+- Ask the AI travel assistant questions and view saved chat history.
+- Store users, trips, and chats in MongoDB; store images with ImageKit.
 
 ## Technology
 
@@ -28,108 +18,78 @@ Travel Vault is a travel organizer for saving trip details and photos. It includ
 - Database: MongoDB with Mongoose
 - Image hosting: ImageKit
 - AI: Google Gemini through the Vercel AI SDK
-- Markdown rendering: Marked, with HTML sanitized by `sanitize-html`
 
 ## Project structure
 
 ```text
-Wad Final Project/
+Travel Vault/
 ├── Backend/
-│   ├── Ai_Agent/
-│   │   ├── agent.mjs
-│   │   └── system_prompt.mjs
-│   ├── views/
-│   │   └── Ai-service.ejs
-│   ├── public/
+│   ├── public/                 # All browser-served assets
+│   │   ├── assets/images/
+│   │   ├── pages/{css,html,js}/
+│   │   ├── Login.html
 │   │   └── markdown.css
-│   ├── Home_express.js
-│   ├── ImageSchema.mjs
-│   ├── chatSchema.js
-│   ├── userSchema.mjs
+│   ├── src/
+│   │   ├── models/
+│   │   ├── services/
+│   │   ├── app.mjs
+│   │   └── server.mjs
+│   ├── views/
+│   ├── .env.example
+│   ├── Dockerfile
 │   ├── package.json
 │   └── package-lock.json
-├── Frontend/
-│   ├── assets/
-│   │   └── images/
-│   ├── pages/
-│   │   ├── css/
-│   │   ├── html/
-│   │   └── js/
-│   └── Login.html
+├── render.yaml
 └── README.MD
 ```
 
-`Backend/.env` is a local configuration file and is intentionally not shown in the tree. Do not commit it or put real credentials in this README.
-
 ## Run locally
 
-### Requirements
+Requirements: Node.js 20.19 or newer, MongoDB, an ImageKit private key, and a Google Gemini API key.
 
-- Node.js 20 or newer
-- MongoDB access
-- An ImageKit private key
-- A Google Gemini API key
+1. Change to `Backend`.
+2. Install dependencies with `npm ci`.
+3. Copy `.env.example` to `.env` and set your own credentials.
+4. Start the server with `npm start`.
+5. Open `http://localhost:3000`.
 
-### Setup
+The Express server serves both the frontend and API from one origin, so the browser uses relative API URLs. `CORS_ORIGINS` is only needed when allowing a separately hosted frontend; provide a comma-separated list of trusted origins.
 
-1. Open a terminal in the `Backend` directory.
-2. Install the backend dependencies:
+## Deployment
 
-   ```sh
-   npm install
-   ```
+The app is a single Node.js web service and can be deployed to Render, Railway, or a container host. Keep the frontend and backend on the same origin for session cookies to work without cross-site cookie configuration.
 
-3. Create `Backend/.env` and set the variables below. Use your own values; never share or commit this file.
+- **Render:** use the repository Blueprint in `render.yaml`. Provide `MONGODB_URI`, `IMAGEKIT_PRIVATE_KEY`, and `GOOGLE_GENERATIVE_AI_API_KEY` when prompted. Render generates `SESSION_SECRET`.
+- **Railway:** set the service root directory to `Backend`, then use `npm ci` as the build command and `npm start` as the start command. Alternatively, deploy with `Backend/Dockerfile`.
+- **Other container hosts:** build with `Backend` as the Docker build context and set the environment variables below.
 
-   ```dotenv
-   PORT=80
-   MONGODB_URI=mongodb+srv://<username>:<password>@<cluster>/<database>
-   SESSION_SECRET=<long-random-secret>
-   IMAGEKIT_PRIVATE_KEY=<imagekit-private-key>
-   GOOGLE_GENERATIVE_AI_API_KEY=<google-gemini-api-key>
-   ```
-
-4. Start the server:
-
-   ```sh
-   npm run server
-   ```
-
-5. Open `http://localhost:80/` in your browser.
-
-The current frontend API calls use HTTP on port `80`. If you change `PORT` or deploy the frontend and backend on different origins, update those API URLs and the CORS allowlist in `Backend/Home_express.js`.
-
-## Main API routes
-
-| Method | Route | Purpose |
+| Variable | Required | Purpose |
 |---|---|---|
-| `GET` | `/` | Serves the login page |
-| `POST` | `/signup` | Creates an account |
-| `POST` | `/login` | Authenticates an account and creates a session |
-| `GET` | `/username` | Returns the signed-in user's name |
-| `GET` | `/getcards` | Returns the signed-in user's trip records |
-| `POST` | `/addTrip` | Uploads a trip image and saves trip details |
-| `GET` | `/ai-service/page` | Renders the AI chat page and saved history |
-| `POST` | `/user_question` | Sends a question to the AI assistant |
+| `MONGODB_URI` | Yes | MongoDB connection string; database must be reachable by the service |
+| `SESSION_SECRET` | Yes | Long, random secret for signing session cookies |
+| `IMAGEKIT_PRIVATE_KEY` | Yes | Upload trip images |
+| `GOOGLE_GENERATIVE_AI_API_KEY` | For AI chat | Gemini API access |
+| `PORT` | Platform-provided | HTTP port; defaults to `3000` locally |
+| `NODE_ENV` | Set to `production` on hosts | Enables secure cookies and proxy handling |
+| `CORS_ORIGINS` | Only for a separate frontend | Comma-separated allowed origins |
 
-Routes that access a user's trip data or submit AI questions require a logged-in session.
+Never commit `.env` or put production credentials in source control. The `.env` file and `node_modules` are ignored. Configure MongoDB network access and credentials for the chosen host.
 
-## Security and deployment status
+Passwords are stored as scrypt hashes for new accounts. Existing plaintext passwords are still accepted and automatically upgraded to hashes after a successful login, so existing accounts do not need to be recreated. Use a fresh, unique session secret in production; cookies are HTTP-only, same-site, and secure when `NODE_ENV=production`.
 
-This project is suitable for local development and demonstration, but **is not ready for public production deployment**. In particular:
+## Validation
 
-- The current login and signup implementation stores passwords as plaintext. Do not use real or reused passwords with this version.
-- The session cookie and HTTPS settings need production configuration.
-- The backend CORS allowlist is limited to localhost origins.
-- Some frontend API requests hardcode HTTP and port `80`.
-- The EJS configuration uses `Views`, but the folder is named `views` on disk. Windows ignores this case difference; align the casing before deploying to a case-sensitive host such as Linux.
-- Keep all API keys, database credentials, and session secrets in a deployment secret manager; rotate any credentials that may have been exposed.
-- Run `npm audit` and address dependency advisories before deployment.
+From `Backend`, run `npm test` for the password compatibility tests and `npm run check` for server syntax checks. The `/health` endpoint provides a deployment health check.
 
-The `npm test` script is currently a placeholder; no automated project test suite is configured.
+## Contributors
+
+| Contributor | Registration number | Role |
+|---|---|---|
+| Muhammad Tayyab | 04072413011 | Group leader; complete backend and frontend contribution |
+| Umar Farooq | 04072413022 | Frontend development |
+| Nasiba Raoufi | 04072413011 | Frontend development |
 
 ## Project links
 
 - Demo: [wad3.vercel.app](https://wad3.vercel.app/index.html)
 - Source repository: [WAD-cs324 - Assignment 3](https://github.com/tayyab7541/WAD-cs324/tree/main/Assignment%203)
-`

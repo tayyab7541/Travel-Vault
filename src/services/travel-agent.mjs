@@ -2,7 +2,7 @@
 import { generateText } from "ai";
 import { google } from "@ai-sdk/google";
 
-import { system_prompt } from "./system_prompt.mjs";
+import { system_prompt } from "./system-prompt.mjs";
 
 export default async function travel_agent(message) {
 
