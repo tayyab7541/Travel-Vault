@@ -27,6 +27,11 @@
     "marked": "^18.4.2",
     "mongoose": "^9.13.6",
     "multer": "^2.5.0",
-    "sanitize-html": "^2.19.0"
+    "sanitize-html": "2.19.0"
+  },
+  "overrides": {
+    "sanitize-html": {
+      "htmlparser2": "8.0.2"
+    }
   }
 }
