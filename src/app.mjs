@@ -20,7 +20,6 @@ const app = express();
 const isProduction = process.env.NODE_ENV === "production";
 app.use(express.static("public"));
 app.set("view engine", "ejs");
-app.set("views", path.join(projectDir, "views"));
 if (isProduction) {
   app.set("trust proxy", 1);
 }
