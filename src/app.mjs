@@ -286,4 +286,16 @@ app.post("/addTrip", authentication, upload.single("image"), async (req, res) =>
   }
 });
 
-export default app;
+try {
+  await mongoose.connect(process.env.MONGODB_URI);
+  const server = app.listen(process.env.PORT, () => {
+    console.log(`Travel Vault listening on port ${port}`);
+  });
+  server.on("error", (error) => {
+    console.error("Could not start the server:", error);
+    process.exitCode = 1;
+  });
+} catch (error) {
+  console.error("Could not start Travel Vault:", error);
+  process.exitCode = 1;
+}
