@@ -17,11 +17,8 @@ import travel_agent from "./services/travel-agent.mjs";
 import { hashPassword, isLegacyPassword, verifyPassword } from "./services/passwords.mjs";
 const app = express();
 
-const backendDir = path.dirname(fileURLToPath(import.meta.url));
-const projectDir = path.join(backendDir, "..");
-const publicDir = path.join(projectDir, "public");
 const isProduction = process.env.NODE_ENV === "production";
-
+app.use(express.static("public"));
 app.set("view engine", "ejs");
 app.set("views", path.join(projectDir, "views"));
 if (isProduction) {
